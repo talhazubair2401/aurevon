@@ -3,6 +3,7 @@ import type { Locale } from "@aurevon/i18n";
 import { Icon, Wordmark } from "@aurevon/ui";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { LiquidGlass } from "./LiquidGlass";
 import { MobileMenu } from "./MobileMenu";
 import { ScrollState } from "./ScrollState";
 import { getNavigation } from "@/lib/api";
@@ -12,8 +13,8 @@ import { safeHref, utilityLinks } from "./navigation";
 import styles from "./Shell.module.css";
 
 /**
- * Site header, "Nocturne" (decision 0009): a fixed bar that is clear glass at the top of the page and smoked
- * glass once it scrolls (ScrollState). Navigation at the reading edge, the wordmark in the centre, tools at the
+ * Site header, "Nocturne" (decision 0009): a floating liquid-glass capsule (LiquidGlass) that is clear at the
+ * top of the page and smoked once it scrolls (ScrollState). Navigation at the reading edge, the wordmark in the centre, tools at the
  * far edge. It stays in reach at all times, so the bag and search are never more than one tap away.
  */
 export async function SiteHeader({ locale }: { locale: Locale }) {
@@ -25,6 +26,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
     <header className={styles.header} data-surface="dark">
       <ScrollState />
       <div className={styles.headerInner}>
+        <LiquidGlass />
         <div className={styles.headerStart}>
           <MobileMenu
             items={items}

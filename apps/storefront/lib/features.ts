@@ -9,3 +9,8 @@ export const routeReady = {
   cart: true, // bag and checkout: M7
 } as const;
 
+/**
+ * What fills the homepage hero behind the words: "aurora", the shader sky (AuroraBackdrop), or "film", the CMS
+ * background video. With "aurora" the CMS video is kept but not shown, and the garment stands in its arch.
+ */
+export const heroBackdrop = "aurora" as "aurora" | "film";

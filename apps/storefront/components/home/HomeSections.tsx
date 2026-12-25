@@ -2,9 +2,11 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@aurevon/i18n";
 import { colors } from "@aurevon/design-tokens";
 import { decoderPath, HeroViewer } from "@aurevon/viewer3d";
+import { AuroraBackdrop } from "./AuroraBackdrop";
 import { HeroVideo } from "./HeroVideo";
 import { MotionToggle } from "./MotionToggle";
 import { Link } from "@/i18n/navigation";
+import { heroBackdrop } from "@/lib/features";
 import {
   getProduct,
   type CollectionCard,
@@ -99,8 +101,12 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
     />
   ) : null;
 
-  // A background video sets the cinematic layout; an approved 3D model still takes precedence over it.
-  const video = !garment?.model && content.video?.startsWith("/media/") ? content.video : undefined;
+  // A background video sets the cinematic layout when the film backdrop is chosen (lib/features.ts); an approved
+  // 3D model still takes precedence over it. Otherwise the aurora sky lights the hero.
+  const video =
+    heroBackdrop === "film" && !garment?.model && content.video?.startsWith("/media/")
+      ? content.video
+      : undefined;
   const videoPoster = content.video_poster?.startsWith("/media/")
     ? content.video_poster
     : undefined;
@@ -118,6 +124,10 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
         <div className={styles.heroBackdrop}>
           <HeroVideo src={video} poster={videoPoster ?? garment?.poster?.url} />
           <div className={styles.heroScrim} aria-hidden="true" />
+        </div>
+      ) : heroBackdrop === "aurora" ? (
+        <div className={styles.heroBackdrop}>
+          <AuroraBackdrop />
         </div>
       ) : null}
       <div className={styles.heroInner}>

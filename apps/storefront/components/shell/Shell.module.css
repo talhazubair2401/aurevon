@@ -28,22 +28,81 @@
   transition: opacity var(--av-duration-base) var(--av-easing);
 }
 
-:global(html[data-scrolled]) .header {
-  border-block-end-color: var(--av-hairline);
-  background: rgb(10 11 22 / 0.78);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
+/* The bar itself stays clear; the glass is the floating capsule inside it (.headerInner). */
+.header {
+  padding: 0.5rem var(--av-space-2) 0;
 }
 
+:global(html[data-scrolled]) .header::before {
+  opacity: 0;
+}
+
+/*
+ * Liquid glass capsule. Everywhere: frosted glass with a lit top rim, an amber hairline underneath and a soft
+ * sheen. In Chromium (LiquidGlass.tsx) the frost becomes a lens that bends the page at the rim. Clear over the
+ * dark hero; smoked once the page scrolls, dark enough that Warm Ivory text keeps 4.5:1 over the paper panels.
+ */
 .headerInner {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--av-space-2);
   max-inline-size: 110rem;
-  block-size: var(--av-header-height);
+  block-size: calc(var(--av-header-height) - 1rem);
   margin-inline: auto;
-  padding-inline: var(--av-gutter);
+  padding-inline: var(--av-space-4);
+  border-radius: 999px;
+  background: rgb(10 11 22 / 0.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(245 243 238 / 0.24),
+    inset 0 -1px 0 rgb(232 185 104 / 0.16),
+    inset 0 0 0 1px rgb(245 243 238 / 0.08),
+    0 14px 36px -14px rgb(10 11 22 / 0.7);
+  transition: background-color var(--av-duration-base) var(--av-easing);
+}
+
+/* The sheen: a soft highlight across the top of the glass and a warm glint at the reading edge. */
+.headerInner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(to bottom, rgb(245 243 238 / 0.1), transparent 48%),
+    radial-gradient(60% 160% at 12% -40%, rgb(232 185 104 / 0.14), transparent 62%);
+  pointer-events: none;
+}
+
+[dir="rtl"] .headerInner::before {
+  background:
+    linear-gradient(to bottom, rgb(245 243 238 / 0.1), transparent 48%),
+    radial-gradient(60% 160% at 88% -40%, rgb(232 185 104 / 0.14), transparent 62%);
+}
+
+:global(html[data-scrolled]) .headerInner {
+  background: rgb(10 11 22 / 0.62);
+}
+
+/* The lens bends the page more visibly than frost, so it carries a touch more smoke at rest. */
+.headerInner[data-liquid] {
+  background: rgb(10 11 22 / 0.36);
+}
+
+:global(html[data-scrolled]) .headerInner[data-liquid] {
+  background: rgb(10 11 22 / 0.64);
+}
+
+/* Holds the lens filter. Not display: none, which would switch the filter off in some engines. */
+.glassDefs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .headerStart {
@@ -603,6 +662,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .header,
+  .headerInner,
   .navLabel::after,
   .footerLink {
     transition: none;

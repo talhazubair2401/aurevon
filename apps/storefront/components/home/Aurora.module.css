@@ -1,0 +1,52 @@
+/*
+ * Aurora backdrop (decision 0009 follow-up): curtains of amber and indigo light over the Ink sky. The static
+ * gradient below is what shows before the shader's first frame, without WebGL, and as the still image when
+ * the canvas never starts.
+ */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 34% at 30% 48%, rgb(232 185 104 / 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 72% 38%, rgb(108 112 199 / 0.22), transparent 72%),
+    radial-gradient(ellipse 80% 30% at 50% 100%, rgb(217 154 50 / 0.14), transparent 70%),
+    linear-gradient(to top, var(--av-color-ink), var(--av-color-midnight-indigo));
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  transition: opacity 1200ms var(--av-ease-out, ease-out);
+}
+
+.canvas[data-ready] {
+  opacity: 1;
+}
+
+/* Shade where the words sit: the floor and the reading edge. The light stays bright on the far side. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(10 11 22 / 0.82) 0%, rgb(10 11 22 / 0.35) 30%, transparent 60%),
+    linear-gradient(to right, rgb(10 11 22 / 0.6) 0%, rgb(10 11 22 / 0.2) 45%, transparent 70%),
+    var(--av-grain, none);
+  pointer-events: none;
+}
+
+[dir="rtl"] .scrim {
+  background:
+    linear-gradient(to top, rgb(10 11 22 / 0.82) 0%, rgb(10 11 22 / 0.35) 30%, transparent 60%),
+    linear-gradient(to left, rgb(10 11 22 / 0.6) 0%, rgb(10 11 22 / 0.2) 45%, transparent 70%),
+    var(--av-grain, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas {
+    transition: none;
+  }
+}
