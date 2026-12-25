@@ -43,3 +43,7 @@ apps/*/public/3d/
 
 # Owner photo drop folder (imported with manage.py import_assets; never committed)
 aurevon-assets/
+
+# Local scratch: database dumps and redesign working copies (never committed)
+*.dump
+.redesign-tmp/
