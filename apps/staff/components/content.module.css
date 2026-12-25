@@ -1,24 +1,42 @@
-/* Content and SEO screens (M4): bilingual editing, English and Urdu side by side. Same tokens, no gold. */
+/* Content and SEO screens (M4): bilingual editing, English and Urdu side by side. "Nocturne" tabs (decision 0009). */
 
 .subnav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.1rem;
-  margin: 0 0 1.5rem;
-  padding-block-end: 0.75rem;
+  gap: 0.25rem 1.75rem;
+  margin: 0 0 2rem;
   border-block-end: 1px solid var(--av-divider);
   font-size: 0.875rem;
 }
 
 .subnavLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--av-supporting);
   text-decoration: none;
+  transition: color 200ms ease;
 }
 
+.subnavLink:hover {
+  color: var(--av-text);
+}
+
+/* The current tab: Midnight Indigo ink with a rule that sits on the divider (amber stays on dark surfaces). */
 .subnavActive {
   composes: subnavLink;
   color: var(--av-text);
   font-weight: 600;
+}
+
+.subnavActive::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--av-text);
 }
 
 .bilingual {

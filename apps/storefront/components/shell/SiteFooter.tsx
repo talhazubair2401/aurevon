@@ -16,9 +16,9 @@ const POLICY = /^\/pages\/(privacy|terms|cookies)\b/;
 const ABOUT = /^\/pages\/(about|atelier|story)\b/;
 
 /**
- * Site footer, "Midnight Indigo & Amber" (decision 0008): brand and newsletter, then Shop, Customer care, About
- * and Policies from the CMS menus, then language and copyright. No payment or courier marks until P-06 and
- * P-07 are decided.
+ * Site footer, "Nocturne" (decision 0009): the tagline as a closing line and the newsletter beside the CMS
+ * menus (Shop, Customer care, About, Policies), then the wordmark at monumental size sinking into the floor,
+ * then language and copyright. No payment or courier marks until P-06 and P-07 are decided.
  */
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "shell" });
@@ -50,33 +50,37 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     <footer className={styles.footer} data-surface="dark">
       <div className={styles.footerInner}>
         <div className={styles.footerTop}>
-          <div className={styles.footerBrand}>
-            <Wordmark size="md" />
-            <p className={styles.footerTagline}>{meta("tagline")}</p>
-          </div>
-          <div className={styles.footerNewsletter}>
-            <Newsletter source="footer" headingId="footer-newsletter-title" compact />
-          </div>
-        </div>
-        <nav aria-label={t("footerNav")} className={styles.footerNav}>
-          {groups.map((group) => (
-            <div key={group.key} className={styles.footerGroup}>
-              <h2 className={styles.footerHeading}>{nav(group.key)}</h2>
-              <ul className={styles.footerList}>
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className={styles.footerLink}>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          <div className={styles.footerLead}>
+            <div className={styles.footerBrand}>
+              <Wordmark size="sm" />
+              <p className={styles.footerTagline}>{meta("tagline")}</p>
             </div>
-          ))}
-        </nav>
+            <div className={styles.footerNewsletter}>
+              <Newsletter source="footer" headingId="footer-newsletter-title" compact />
+            </div>
+          </div>
+          <nav aria-label={t("footerNav")} className={styles.footerNav}>
+            {groups.map((group) => (
+              <div key={group.key} className={styles.footerGroup}>
+                <h2 className={styles.footerHeading}>{nav(group.key)}</h2>
+                <ul className={styles.footerList}>
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className={styles.footerLink}>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        {/* The wordmark as architecture. Drawn from CSS content, so it is never read out twice. */}
+        <div className={styles.footerMark} aria-hidden="true" />
         <div className={styles.footerBottom}>
-          <LanguageSwitcher locale={locale} />
           <p className={styles.copyright}>{t("copyright", { year })}</p>
+          <LanguageSwitcher locale={locale} />
         </div>
       </div>
     </footer>

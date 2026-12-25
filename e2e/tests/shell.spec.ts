@@ -66,7 +66,7 @@ test("the skip link is the first focusable element and moves focus to main", asy
   await expect(page.locator("main#main")).toBeFocused();
 });
 
-test("focus ring is never amber: ivory on the dark header, indigo on light pages (0004, 0008)", async ({
+test("focus ring is never amber: ivory on dark surfaces, indigo on paper (0004, 0008, 0009)", async ({
   page,
 }) => {
   await page.goto("/en");
@@ -74,10 +74,20 @@ test("focus ring is never amber: ivory on the dark header, indigo on light pages
   await page.keyboard.press("Tab"); // past the skip link to the header's first control
   const onDark = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
   expect(onDark).toBe("rgb(245, 243, 238)"); // Warm Ivory
+  // Nocturne (0009): the shop is a dark surface, so a product card's ring is Warm Ivory as well.
   await page.goto("/en/shop");
-  await page.locator("main article a").first().focus(); // a product card, on Warm Ivory
-  const onLight = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
-  expect(onLight).toBe("rgb(17, 19, 34)"); // Midnight Indigo
+  await page.locator("main article a").first().focus();
+  const ring = await page.evaluate(() => {
+    const media = document.activeElement!.querySelector("div")!;
+    return getComputedStyle(media).outlineColor;
+  });
+  expect(ring).toBe("rgb(245, 243, 238)");
+  // Paper inside the dark store (the brand story) takes the indigo ring.
+  await page.goto("/en");
+  const storyLink = page.locator('[data-surface="light"] a').first();
+  await storyLink.focus();
+  const onPaper = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
+  expect(onPaper).toBe("rgb(17, 19, 34)"); // Midnight Indigo
 });
 
 test("the language switch keeps the page and changes direction", async ({ page }) => {

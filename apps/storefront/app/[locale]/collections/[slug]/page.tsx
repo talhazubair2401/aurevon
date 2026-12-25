@@ -41,8 +41,9 @@ export async function generateMetadata({
 }
 
 /**
- * One collection (M01): an introduction band, then its pieces in the Shop All grid with sorting. Filtering a
- * collection hands over to Shop All, which already has every filter.
+ * One collection (M01): its cover photograph full-bleed behind the name at display size (decision 0009), then
+ * its pieces in the Shop All grid with sorting. Filtering a collection hands over to Shop All, which already has
+ * every filter.
  */
 export default async function CollectionPage({
   params,
@@ -75,6 +76,15 @@ export default async function CollectionPage({
     <>
       <section className={styles.band} aria-labelledby="collection-title">
         <CollectionTone tone={collection.tone} className={styles.bandTone} />
+        {collection.image?.url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- served pre-sized from object storage (M5)
+          <img
+            src={collection.image.url}
+            alt=""
+            className={styles.bandPhoto}
+            fetchPriority="high"
+          />
+        ) : null}
         <div className={styles.bandInner}>
           <div>
             <div className={styles.bandCrumbs}>
@@ -94,7 +104,7 @@ export default async function CollectionPage({
               <p className={styles.bandDescription}>{collection.description}</p>
             ) : null}
           </div>
-          {collection.demo_art ? (
+          {collection.demo_art && !collection.image?.url ? (
             <div className={styles.bandArt} aria-hidden="true">
               <GarmentArt kind={collection.demo_art as ArtKind} colour="#F2EDE4" stage="dark" />
             </div>

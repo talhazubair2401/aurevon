@@ -1,4 +1,4 @@
-/* 3D viewer overlay on the product stage (P-09 v2 stage; gold mainly in 3D, A-03). The poster stays underneath. */
+/* 3D viewer overlay on the product stage (P-09 v2 stage). Glass chips on Midnight Indigo, amber for state, a Warm Ivory focus ring (decisions 0008, 0009). The poster stays underneath. */
 .viewer {
   position: absolute;
   inset: 0;
@@ -7,7 +7,7 @@
 }
 
 .keyboard {
-  outline: 2px solid var(--av-accent, #d99a32);
+  outline: 2px solid var(--av-color-warm-ivory, #f5f3ee);
   outline-offset: 3px;
 }
 
@@ -45,9 +45,9 @@
 .chipIcon {
   min-block-size: 2.25rem;
   padding: 0.4rem 0.85rem;
-  border: 1px solid rgb(194 166 118 / 0.35);
+  border: 1px solid rgb(245 243 238 / 0.28);
   border-radius: 999px;
-  background: rgb(18 18 18 / 0.55);
+  background: rgb(10 11 22 / 0.6);
   color: inherit;
   font: inherit;
   letter-spacing: 0.04em;
@@ -69,12 +69,12 @@
 }
 
 .chip[aria-pressed="true"] {
-  background: rgb(194 166 118 / 0.22);
+  background: rgb(217 154 50 / 0.2);
 }
 
 .chip:focus-visible,
 .chipIcon:focus-visible {
-  outline: 2px solid var(--av-accent, #d99a32);
+  outline: 2px solid var(--av-color-warm-ivory, #f5f3ee);
   outline-offset: 2px;
 }
 
@@ -121,7 +121,7 @@
   position: absolute;
   inset-inline: 0.875rem;
   margin: 0;
-  color: #b9aea3;
+  color: #c2c4d2;
   font-size: 0.75rem;
   text-align: center;
   pointer-events: none;
@@ -153,9 +153,9 @@
   gap: 0.75rem;
   max-inline-size: 100%;
   padding: 0.55rem 0.9rem;
-  border: 1px solid rgb(194 166 118 / 0.35);
+  border: 1px solid rgb(245 243 238 / 0.28);
   border-radius: 1.375rem;
-  background: rgb(18 18 18 / 0.7);
+  background: rgb(10 11 22 / 0.75);
   text-align: center;
   pointer-events: auto;
   backdrop-filter: blur(6px);
@@ -180,6 +180,6 @@
 
 .detail {
   flex-basis: 100%;
-  color: #b9aea3;
+  color: #c2c4d2;
   font-size: 0.75rem;
 }

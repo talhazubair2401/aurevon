@@ -12,8 +12,9 @@ import { safeHref, utilityLinks } from "./navigation";
 import styles from "./Shell.module.css";
 
 /**
- * Site header, "Midnight Indigo & Amber" (decision 0008): a Midnight Indigo bar with Warm Ivory type; amber
- * marks hover and the current page. It tightens and gains a hairline once the page scrolls (ScrollState).
+ * Site header, "Nocturne" (decision 0009): a fixed bar that is clear glass at the top of the page and smoked
+ * glass once it scrolls (ScrollState). Navigation at the reading edge, the wordmark in the centre, tools at the
+ * far edge. It stays in reach at all times, so the bag and search are never more than one tap away.
  */
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "shell" });
@@ -35,22 +36,22 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             }}
             languageSwitcher={<LanguageSwitcher locale={locale} />}
           />
-          <Link href="/" className={styles.brand} aria-label={t("home")}>
-            <Wordmark size="md" />
-          </Link>
+          <nav aria-label={t("primaryNav")} className={styles.primaryNav}>
+            <ul className={styles.navList}>
+              {items.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={styles.navLink}>
+                    <span className={styles.navLabel}>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        <nav aria-label={t("primaryNav")} className={styles.primaryNav}>
-          <ul className={styles.navList}>
-            {items.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={styles.navLink}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <Link href="/" className={styles.brand} aria-label={t("home")}>
+          <Wordmark size="md" />
+        </Link>
 
         <div className={styles.utilities}>
           <div className={styles.desktopOnly}>

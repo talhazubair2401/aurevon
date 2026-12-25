@@ -8,3 +8,4 @@ export const routeReady = {
   account: true, // account pages: M7
   cart: true, // bag and checkout: M7
 } as const;
+

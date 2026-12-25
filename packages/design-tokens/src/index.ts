@@ -3,6 +3,7 @@
  * - Core colours: "Midnight Indigo & Amber", APPROVED 11 Nov 2026 (decision 0008), replacing the A-03 palette.
  * - Functional colours, indigo focus ring, Inter, Urdu fonts, registration palette, interim wordmark:
  *   APPROVED in decision 0004 (P-19).
+ * - Supporting tones, fluid display sizes, long easings and grain: "Nocturne", decision 0009.
  * - Type scale, spacing, layout and motion: PROPOSED defaults from the P-19 proposal, to be confirmed against
  *   the A-04 references when supplied (decision 0004).
  * Keep in sync with tokens.css; tests enforce it. Change values only with product-owner approval.
@@ -25,6 +26,17 @@ export const functionalColors = {
   error: "#9A2B2B",
   success: "#2E5E3A",
   errorOnDark: "#E8A3A3", // error text on indigo surfaces (8:1 on Deep Indigo)
+} as const;
+
+/**
+ * Nocturne (decision 0009): supporting tones. Steps of Midnight Indigo and Warm Ivory, not new hues.
+ */
+export const nocturneColors = {
+  ink: "#0A0B16", // the deepest ground: footer, page edges, behind photographs
+  indigoVeil: "#262B4D", // a raised edge or hover fill on dark surfaces
+  paleSlate: "#C2C4D2", // long reading text on dark surfaces
+  parchment: "#EBE7DE", // paper in low light: the quiet side of a light panel
+  successOnDark: "#8FC79D", // success text on indigo surfaces
 } as const;
 
 /** "Burgundy & Blush": the registration page only (decision 0004, item 4). */
@@ -60,6 +72,16 @@ export const functionalColorVariables: Record<keyof typeof functionalColors, str
   errorOnDark: "--av-color-error-on-dark",
   error: "--av-color-error",
   success: "--av-color-success",
+};
+
+export const nocturneColorVariables: Record<
+  Exclude<keyof typeof nocturneColors, "successOnDark">,
+  string
+> = {
+  ink: "--av-color-ink",
+  indigoVeil: "--av-color-indigo-veil",
+  paleSlate: "--av-color-pale-slate",
+  parchment: "--av-color-parchment",
 };
 
 export const registrationColorVariables: Record<keyof typeof registrationColors, string> = {

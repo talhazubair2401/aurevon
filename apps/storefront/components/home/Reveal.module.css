@@ -1,0 +1,92 @@
+/*
+ * Reveals (decision 0009). Only JavaScript sets data-reveal, so the default state is the finished one.
+ * Text is never faded: it drifts into place at full contrast the whole time (WCAG 1.4.3 holds at every frame,
+ * and nothing readable is ever invisible). Only photographs and drawings fade in.
+ */
+.reveal[data-reveal] {
+  transition: transform var(--av-duration-epic) var(--av-ease-out);
+}
+
+.rise[data-reveal="waiting"] {
+  transform: translateY(2.5rem);
+}
+
+.reveal[data-reveal] :is(img, svg, video) {
+  transition: opacity var(--av-duration-epic) var(--av-ease-out);
+}
+
+.reveal[data-reveal="waiting"] :is(img, svg, video) {
+  opacity: 0;
+}
+
+/* Cascade: the children carry the movement; the container itself stays put. */
+.cascade[data-reveal] {
+  transition: none;
+}
+
+.cascade[data-reveal] > * {
+  transition: transform var(--av-duration-epic) var(--av-ease-out);
+}
+
+.cascade[data-reveal="waiting"] > * {
+  transform: translateY(3rem);
+}
+
+.cascade[data-reveal] > :nth-child(2),
+.cascade[data-reveal] > :nth-child(2) :is(img, svg, video) {
+  transition-delay: 90ms;
+}
+.cascade[data-reveal] > :nth-child(3),
+.cascade[data-reveal] > :nth-child(3) :is(img, svg, video) {
+  transition-delay: 180ms;
+}
+.cascade[data-reveal] > :nth-child(4),
+.cascade[data-reveal] > :nth-child(4) :is(img, svg, video) {
+  transition-delay: 270ms;
+}
+.cascade[data-reveal] > :nth-child(5),
+.cascade[data-reveal] > :nth-child(5) :is(img, svg, video) {
+  transition-delay: 360ms;
+}
+.cascade[data-reveal] > :nth-child(6),
+.cascade[data-reveal] > :nth-child(6) :is(img, svg, video) {
+  transition-delay: 450ms;
+}
+.cascade[data-reveal] > :nth-child(7),
+.cascade[data-reveal] > :nth-child(7) :is(img, svg, video) {
+  transition-delay: 540ms;
+}
+.cascade[data-reveal] > :nth-child(n + 8),
+.cascade[data-reveal] > :nth-child(n + 8) :is(img, svg, video) {
+  transition-delay: 630ms;
+}
+
+/* Unveil: a photograph's frame opens from its lower edge while the picture settles. */
+.unveil[data-reveal] {
+  transition: clip-path var(--av-duration-epic) var(--av-ease-in-out);
+  clip-path: inset(0);
+}
+
+.unveil[data-reveal="waiting"] {
+  clip-path: inset(100% 0 0 0);
+}
+
+.unveil[data-reveal] img {
+  transition: transform 2200ms var(--av-ease-out);
+}
+
+.unveil[data-reveal="waiting"] img {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal],
+  .reveal[data-reveal] > *,
+  .reveal[data-reveal] :is(img, svg, video) {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+}

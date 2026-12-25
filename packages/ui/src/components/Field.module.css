@@ -1,3 +1,7 @@
+/*
+ * Form fields, "Nocturne" (decision 0009). A field is a quiet pane tinted with the text colour of its surface,
+ * so the same rules read correctly on the dark store and on paper. Borders keep 3:1 (WCAG 1.4.11).
+ */
 .field {
   display: grid;
   gap: var(--av-space-2);
@@ -5,13 +9,17 @@
 
 .label {
   font-family: var(--av-font-ui);
-  font-size: var(--av-text-small);
-  font-weight: 500;
+  font-size: var(--av-text-micro, 0.6875rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   color: var(--av-text);
 }
 
 .optional {
   font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
   color: var(--av-text-muted);
 }
 
@@ -31,18 +39,26 @@
 
 .control {
   inline-size: 100%;
-  min-height: var(--av-tap-target);
+  min-height: 3rem;
   padding-block: var(--av-space-3);
-  padding-inline: var(--av-space-3);
+  padding-inline: var(--av-space-4);
   border: var(--av-border-width) solid var(--av-field-border);
   border-radius: var(--av-radius);
-  background: var(--av-surface-raised);
+  background: color-mix(in srgb, var(--av-text) 4%, transparent);
   color: var(--av-text);
   /* 16px minimum stops iOS Safari zooming into fields. */
   font: inherit;
   font-family: var(--av-font-ui);
   font-size: var(--av-text-body);
   line-height: 1.25;
+  transition:
+    border-color var(--av-duration-fast) var(--av-easing),
+    background-color var(--av-duration-fast) var(--av-easing);
+}
+
+.control::placeholder {
+  color: var(--av-text-muted);
+  opacity: 1;
 }
 
 .control:hover {
@@ -53,6 +69,16 @@
   outline: var(--av-focus-width) solid var(--av-focus);
   outline-offset: 0;
   border-color: var(--av-focus);
+  background: color-mix(in srgb, var(--av-text) 7%, transparent);
+}
+
+/* Saved details keep the surface's own colours instead of the browser's pale yellow. */
+.control:-webkit-autofill,
+.control:-webkit-autofill:hover,
+.control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--av-text);
+  caret-color: var(--av-text);
+  box-shadow: 0 0 0 100rem var(--av-surface-raised) inset;
 }
 
 .control[aria-invalid="true"] {
@@ -61,8 +87,9 @@
 }
 
 .control:disabled {
-  background: var(--av-surface);
+  background: transparent;
   color: var(--av-text-muted);
+  border-style: dashed;
   cursor: not-allowed;
 }
 
@@ -91,12 +118,49 @@
   gap: var(--av-space-3);
 }
 
+/* A drawn tick box: hairline square, filled with the inverse surface when ticked. */
 .checkbox {
+  appearance: none;
+  display: grid;
+  place-content: center;
   inline-size: 1.25rem;
   block-size: 1.25rem;
   margin: 0.15rem 0 0;
   flex: none;
-  accent-color: var(--av-color-midnight-indigo);
+  border: var(--av-border-width) solid var(--av-field-border);
+  border-radius: var(--av-radius);
+  background: color-mix(in srgb, var(--av-text) 4%, transparent);
+  cursor: pointer;
+  transition:
+    background-color var(--av-duration-fast) var(--av-easing),
+    border-color var(--av-duration-fast) var(--av-easing);
+}
+
+.checkbox::before {
+  content: "";
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  background: var(--av-text-inverse);
+  clip-path: polygon(10% 52%, 0 64%, 38% 100%, 100% 18%, 88% 8%, 37% 74%);
+  transform: scale(0);
+  transition: transform var(--av-duration-fast) var(--av-easing);
+}
+
+.checkbox:hover {
+  border-color: var(--av-text);
+}
+
+.checkbox:checked {
+  background: var(--av-surface-inverse);
+  border-color: var(--av-surface-inverse);
+}
+
+.checkbox:checked::before {
+  transform: none;
+}
+
+.checkbox[aria-invalid="true"] {
+  border-color: var(--av-error);
 }
 
 .checkbox:focus-visible {
@@ -105,6 +169,19 @@
 }
 
 .checkboxLabel {
+  font-size: var(--av-text-small);
+  line-height: 1.6;
+  color: var(--av-text);
+  cursor: pointer;
+}
+
+:lang(ur) .label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--av-text-small);
+  font-weight: 500;
+}
+
+:lang(ur) .checkboxLabel {
   font-size: var(--av-text-body);
-  line-height: 1.5;
 }

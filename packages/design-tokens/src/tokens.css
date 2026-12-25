@@ -22,6 +22,16 @@
   --av-color-success: #2e5e3a;
   --av-color-error-on-dark: #e8a3a3;
 
+  /*
+   * Nocturne (decision 0009): supporting tones that deepen the approved palette. They are steps of Midnight
+   * Indigo and Warm Ivory, not new hues. Ink is the deepest ground; Veil is a raised edge on dark; Pale Slate
+   * carries long reading text on dark (10.6:1 on Midnight Indigo); Parchment is paper in low light.
+   */
+  --av-color-ink: #0a0b16;
+  --av-color-indigo-veil: #262b4d;
+  --av-color-pale-slate: #c2c4d2;
+  --av-color-parchment: #ebe7de;
+
   /* Registration page only: "Burgundy & Blush" (decision 0004, item 4) */
   --av-reg-burgundy: #70263d;
   --av-reg-blush: #e8c5cc;
@@ -99,6 +109,30 @@
   --av-duration-fast: 200ms;
   --av-duration-base: 300ms;
   --av-easing: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Nocturne (decision 0009): expressive type, long easings and atmosphere.
+   * Fluid display sizes sit above the P-19 scale; the scale itself is unchanged.
+   */
+  --av-text-mega: clamp(3.25rem, 1.2rem + 9.2vw, 10.5rem);
+  --av-text-grand: clamp(2.5rem, 1.4rem + 4.6vw, 6rem);
+  --av-text-major: clamp(2rem, 1.35rem + 2.6vw, 3.75rem);
+  --av-text-lede: clamp(1.0625rem, 0.98rem + 0.35vw, 1.3125rem);
+  --av-text-micro: 0.6875rem; /* 11: labels in tracked capitals */
+  --av-tracking-label: 0.22em;
+  --av-tracking-display: -0.022em;
+  --av-font-italic: italic;
+  --av-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --av-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --av-duration-slow: 900ms;
+  --av-duration-epic: 1400ms;
+  --av-header-height: 4.25rem;
+  --av-section-space: clamp(4.5rem, 3rem + 7vw, 10rem);
+  --av-hairline: rgb(245 243 238 / 0.14); /* Warm Ivory at 14%: rules on dark */
+  --av-hairline-strong: rgb(245 243 238 / 0.28);
+  --av-glow: rgb(217 154 50 / 0.16); /* Amber, as light rather than as paint */
+  /* Film grain: a 160 px tile of fractal noise, laid over dark grounds at a few percent. No request. */
+  --av-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /*
@@ -117,6 +151,33 @@
   --av-field-border: var(--av-color-muted-slate);
   --av-focus: var(--av-color-warm-ivory);
   --av-error: var(--av-color-error-on-dark);
+  --av-success: #8fc79d; /* success text on indigo surfaces (9:1 on Midnight Indigo) */
+  --av-hairline: rgb(245 243 238 / 0.14);
+  --av-hairline-strong: rgb(245 243 238 / 0.28);
+
+  background: var(--av-surface);
+  color: var(--av-text);
+}
+
+/*
+ * Paper (decision 0009): a light object inside the dark store (the brand story, a receipt, the registration
+ * card). The same roles, set back to their light values, so components inside need no rules of their own.
+ */
+[data-surface="light"] {
+  --av-surface: var(--av-color-warm-ivory);
+  --av-surface-raised: var(--av-color-white);
+  --av-surface-inverse: var(--av-color-midnight-indigo);
+  --av-text: var(--av-color-midnight-indigo);
+  --av-text-inverse: var(--av-color-warm-ivory);
+  --av-text-muted: var(--av-color-muted-text);
+  --av-supporting: var(--av-color-deep-indigo);
+  --av-divider: var(--av-color-ivory-shade);
+  --av-field-border: var(--av-color-field-border);
+  --av-focus: var(--av-color-midnight-indigo);
+  --av-error: var(--av-color-error);
+  --av-success: var(--av-color-success);
+  --av-hairline: rgb(17 19 34 / 0.14);
+  --av-hairline-strong: rgb(17 19 34 / 0.32);
 
   background: var(--av-surface);
   color: var(--av-text);
@@ -124,6 +185,7 @@
 
 @media (min-width: 64rem) {
   :root {
+    --av-header-height: 5rem;
     --av-text-display: 3.5rem; /* 56 */
     --av-text-h1: 2.5rem; /* 40 */
     --av-text-h2: 1.875rem; /* 30 */
@@ -156,4 +218,11 @@
   --av-line-height-heading: 1.8;
   --av-tracking-caps: 0; /* letter-spacing breaks Arabic-script joining */
   --av-tracking-wordmark: 0;
+  --av-tracking-label: 0;
+  --av-tracking-display: 0;
+  --av-font-italic: normal; /* Nastaliq has no italic; a slanted one is a fake */
+  /* Nastaliq needs tall lines, so the largest sizes step down to keep headlines on the page. */
+  --av-text-mega: clamp(2.5rem, 1.4rem + 5vw, 6rem);
+  --av-text-grand: clamp(2rem, 1.3rem + 3vw, 4rem);
+  --av-text-major: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
 }

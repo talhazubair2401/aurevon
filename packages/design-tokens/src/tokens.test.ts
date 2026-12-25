@@ -5,6 +5,8 @@ import {
   colors,
   functionalColorVariables,
   functionalColors,
+  nocturneColorVariables,
+  nocturneColors,
   registrationColorVariables,
   registrationColors,
 } from "./index";
@@ -49,6 +51,7 @@ describe("design tokens", () => {
     [colors, colorVariables],
     [functionalColors, functionalColorVariables],
     [registrationColors, registrationColorVariables],
+    [nocturneColors, nocturneColorVariables],
   ] as const;
   for (const [values, variables] of groups) {
     it.each(Object.entries(variables))(
@@ -92,6 +95,16 @@ describe("contrast of approved pairings", () => {
     ["soft amber on midnight indigo", colors.softAmber, colors.midnightIndigo],
     ["midnight indigo on amber (amber button)", colors.midnightIndigo, colors.amber],
     ["error on dark surfaces", functionalColors.errorOnDark, colors.deepIndigo],
+    ["warm ivory on ink", colors.warmIvory, nocturneColors.ink],
+    ["muted slate on ink", colors.mutedSlate, nocturneColors.ink],
+    ["amber on ink", colors.amber, nocturneColors.ink],
+    ["pale slate on midnight indigo", nocturneColors.paleSlate, colors.midnightIndigo],
+    ["pale slate on deep indigo", nocturneColors.paleSlate, colors.deepIndigo],
+    ["warm ivory on indigo veil", colors.warmIvory, nocturneColors.indigoVeil],
+    ["soft amber on deep indigo", colors.softAmber, colors.deepIndigo],
+    ["success on dark surfaces", nocturneColors.successOnDark, colors.deepIndigo],
+    ["midnight indigo on parchment", colors.midnightIndigo, nocturneColors.parchment],
+    ["muted text on parchment", functionalColors.mutedText, nocturneColors.parchment],
     ["registration ink on ivory", registrationColors.ink, registrationColors.ivory],
     ["registration burgundy on ivory", registrationColors.burgundy, registrationColors.ivory],
     ["registration ivory on burgundy", registrationColors.ivory, registrationColors.burgundy],

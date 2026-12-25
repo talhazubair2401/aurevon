@@ -13,15 +13,17 @@ import {
 } from "@/lib/api";
 import { ProductCard } from "../product/ProductCard";
 import { safeHref } from "../shell/navigation";
+import { Parallax } from "./Parallax";
 import { Reveal } from "./Reveal";
 import styles from "./HomeSections.module.css";
 
 type Content = Record<string, string | undefined>;
 
 /**
- * Homepage, "Midnight Indigo & Amber" (decision 0008; layout from the AureVon Homepage Redesign Plan, 11 Nov
- * 2026). Every section's copy and order come from the CMS. Imagery is real or clearly marked as pending: no
- * illustration stands in for a photograph here.
+ * Homepage, "Nocturne" (decision 0009) on "Midnight Indigo & Amber" (decision 0008): a full-screen film with the
+ * headline at display size, three doors into the collections, a staggered wall of pieces, a row of new arrivals
+ * and the brand story on paper. Every section's copy and order come from the CMS. Imagery is real or clearly
+ * marked as pending: no illustration stands in for a photograph here.
  */
 
 /** A frame where a photograph will go, labelled so nobody mistakes it for finished imagery. */
@@ -104,10 +106,13 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
     : undefined;
 
   return (
-    <section
+    <Parallax
+      as="section"
       className={styles.hero}
       aria-labelledby="hero-title"
       data-video={video ? "" : undefined}
+      // The hero runs under the fixed header (globals.css).
+      data-under-header=""
     >
       {video ? (
         <div className={styles.heroBackdrop}>
@@ -118,25 +123,31 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           {content.eyebrow ? (
-            <p className={`${styles.eyebrow} ${styles.enter1}`}>{content.eyebrow}</p>
+            <p className={`${styles.eyebrow} ${styles.heroEyebrow} ${styles.enter1}`}>
+              {content.eyebrow}
+            </p>
           ) : null}
           <h1 id="hero-title" className={styles.heroTitle}>
             <SplitLines text={content.title ?? ""} />
           </h1>
-          {content.subtitle ? (
-            <p className={`${styles.heroSubtitle} ${styles.enter3}`}>{content.subtitle}</p>
-          ) : null}
-          <div className={`${styles.heroActions} ${styles.enter4}`}>
-            {content.primary_label ? (
-              <Link href={safeHref(content.primary_href)} className={styles.ctaPrimary}>
-                {content.primary_label}
-              </Link>
+          <div className={styles.heroFoot}>
+            {content.subtitle ? (
+              <p className={`${styles.heroSubtitle} ${styles.enter3}`}>{content.subtitle}</p>
             ) : null}
-            {content.secondary_label ? (
-              <Link href={safeHref(content.secondary_href)} className={styles.ctaQuiet}>
-                {content.secondary_label}
-              </Link>
-            ) : null}
+            <div className={`${styles.heroActions} ${styles.enter4}`}>
+              {content.primary_label ? (
+                <Link href={safeHref(content.primary_href)} className={styles.ctaPrimary}>
+                  <span>{content.primary_label}</span>
+                  <Arrow />
+                </Link>
+              ) : null}
+              {content.secondary_label ? (
+                <Link href={safeHref(content.secondary_href)} className={styles.ctaQuiet}>
+                  <span>{content.secondary_label}</span>
+                  <Arrow />
+                </Link>
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -144,7 +155,7 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
           garment ? (
             <Link
               href={garment.href}
-              className={`${styles.heroCaption} ${styles.heroCaptionFloat}`}
+              className={`${styles.heroCaption} ${styles.heroCaptionFloat} ${styles.enter4}`}
             >
               <span>{garment.name}</span>
             </Link>
@@ -152,21 +163,23 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
         ) : (
           <div className={`${styles.heroStage} ${styles.enterStage}`}>
             <div className={styles.heroLight} aria-hidden="true" />
-            {poster && garment?.model ? (
-              <HeroViewer
-                src={garment.model.url}
-                variant={garment.model.variant}
-                decoderPath={decoderPath()}
-                loadingLabel={t("loading3d")}
-                className={styles.heroViewer}
-              >
-                {poster}
-              </HeroViewer>
-            ) : poster ? (
-              <div className={styles.heroViewer}>{poster}</div>
-            ) : (
-              <PendingImage locale={locale} what="hero" hanger className={styles.heroViewer} />
-            )}
+            <div className={styles.heroArch}>
+              {poster && garment?.model ? (
+                <HeroViewer
+                  src={garment.model.url}
+                  variant={garment.model.variant}
+                  decoderPath={decoderPath()}
+                  loadingLabel={t("loading3d")}
+                  className={styles.heroViewer}
+                >
+                  {poster}
+                </HeroViewer>
+              ) : poster ? (
+                <div className={styles.heroViewer}>{poster}</div>
+              ) : (
+                <PendingImage locale={locale} what="hero" hanger className={styles.heroViewer} />
+              )}
+            </div>
             {garment ? (
               <Link href={garment.href} className={styles.heroCaption}>
                 <span>{garment.name}</span>
@@ -181,27 +194,55 @@ export async function Hero({ content, locale }: { content: Content; locale: Loca
       </div>
       <Marquee text={t("marquee")} />
       <MotionToggle pause={t("pauseMotion")} play={t("playMotion")} />
-    </section>
+    </Parallax>
   );
 }
 
-/** A slow band of brand words under the hero. Decorative (the words repeat), so hidden from screen readers. */
+/** A fine arrow that follows the reading direction. Decorative: the link's words carry the meaning. */
+function Arrow() {
+  return (
+    <svg className={styles.arrow} viewBox="0 0 28 12" aria-hidden="true" focusable="false">
+      <path d="M0 6h26M21 1l5 5-5 5" />
+    </svg>
+  );
+}
+
+/**
+ * A slow band of brand words at the foot of the hero, each phrase set off by a small amber diamond.
+ * Decorative (the words repeat), so hidden from screen readers.
+ */
 function Marquee({ text }: { text: string }) {
-  const run = Array.from({ length: 4 }, () => text).join(" · ");
+  const phrases = text
+    .split("·")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const run = (key: string) => (
+    <span key={key} className={styles.marqueeRun}>
+      {[...phrases, ...phrases].map((phrase, i) => (
+        <span key={i} className={styles.marqueePhrase}>
+          {phrase}
+        </span>
+      ))}
+    </span>
+  );
   return (
     <div className={styles.marquee} aria-hidden="true">
       <div className={styles.marqueeTrack}>
-        <span>{run} · </span>
-        <span>{run} · </span>
+        {run("a")}
+        {run("b")}
       </div>
     </div>
   );
 }
 
-/** The headline rises line by line (each sentence is a line); screen readers read it as one heading. */
+/**
+ * The headline rises line by line (each sentence is a line, ending in "." or the Urdu full stop "۔"); screen
+ * readers read it as one heading. The second
+ * voice of the headline, every even line, is set in italic (decision 0009).
+ */
 function SplitLines({ text }: { text: string }) {
   const lines = text
-    .match(/[^.!?]+[.!?]*/g)
+    .match(/[^.!?۔]+[.!?۔]*/g)
     ?.map((l) => l.trim())
     .filter(Boolean) ?? [text];
   return (
@@ -235,16 +276,22 @@ function SectionHeader({
   return (
     <div className={`${styles.sectionHeader} ${tone === "dark" ? styles.onDark : ""}`}>
       <div className={styles.sectionHeading}>
+        {/* The section's number is drawn by a CSS counter, so the eyebrow reads as written. */}
         {eyebrow ? <p className={styles.sectionEyebrow}>{eyebrow}</p> : null}
         <h2 id={id} className={styles.sectionTitle}>
           {title}
         </h2>
-        {subtitle ? <p className={styles.sectionSubtitle}>{subtitle}</p> : null}
       </div>
-      {linkLabel ? (
-        <Link href={safeHref(linkHref)} className={styles.sectionLink}>
-          {linkLabel}
-        </Link>
+      {subtitle || linkLabel ? (
+        <div className={styles.sectionAside}>
+          {subtitle ? <p className={styles.sectionSubtitle}>{subtitle}</p> : null}
+          {linkLabel ? (
+            <Link href={safeHref(linkHref)} className={styles.sectionLink}>
+              <span>{linkLabel}</span>
+              <Arrow />
+            </Link>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -262,21 +309,28 @@ export async function Collections({
   const t = await getTranslations({ locale, namespace: "home" });
   return (
     <section className={styles.collectionsBand} aria-labelledby="collections-title">
-      <Reveal className={styles.sectionWide}>
-        <SectionHeader
-          id="collections-title"
-          eyebrow={t("collectionsEyebrow")}
-          title={content.title}
-          subtitle={content.subtitle}
-          tone="dark"
-        />
-        <EditorialCollections collections={collections.slice(0, 3)} locale={locale} />
-      </Reveal>
+      <div className={styles.sectionWide}>
+        <Reveal>
+          <SectionHeader
+            id="collections-title"
+            eyebrow={t("collectionsEyebrow")}
+            title={content.title}
+            subtitle={content.subtitle}
+            tone="dark"
+          />
+        </Reveal>
+        <Reveal>
+          <EditorialCollections collections={collections.slice(0, 3)} locale={locale} />
+        </Reveal>
+      </div>
     </section>
   );
 }
 
-/** One large collection and two supporting ones; each opens /collections/<slug>. */
+/**
+ * Three doors into the season. Side by side on a wide screen, the one under the pointer or the keyboard opens
+ * wider and shows its description; on a phone they are a row to swipe through. Each opens /collections/<slug>.
+ */
 async function EditorialCollections({
   collections,
   locale,
@@ -303,10 +357,13 @@ async function EditorialCollections({
             </div>
             <div className={styles.editorialText}>
               <h3 className={styles.editorialName}>{c.name}</h3>
-              {c.description && index === 0 ? (
+              {c.description ? (
                 <p className={styles.editorialDescription}>{c.description}</p>
               ) : null}
-              <span className={styles.editorialCta}>{t("explore")}</span>
+              <span className={styles.editorialCta}>
+                <span>{t("explore")}</span>
+                <Arrow />
+              </span>
             </div>
           </Link>
         </li>
@@ -315,7 +372,7 @@ async function EditorialCollections({
   );
 }
 
-/** Collection cards for the collections index (unchanged layout, new palette). */
+/** The collections index: each collection is a wide, numbered plate with its photograph behind the name. */
 export async function CollectionCardList({
   collections,
   locale,
@@ -343,7 +400,10 @@ export async function CollectionCardList({
               {c.description ? (
                 <p className={styles.collectionDescription}>{c.description}</p>
               ) : null}
-              <span className={styles.collectionCta}>{t("explore")}</span>
+              <span className={styles.collectionCta}>
+                <span>{t("explore")}</span>
+                <Arrow />
+              </span>
             </div>
           </Link>
         </li>
@@ -382,8 +442,8 @@ export async function ProductSection({
 }) {
   const t = await getTranslations({ locale, namespace: "home" });
   return (
-    <section className={styles.section} aria-labelledby={id}>
-      <Reveal>
+    <section className={styles.section} aria-labelledby={id} data-layout={layout}>
+      <Reveal className={styles.sectionWide}>
         <SectionHeader
           id={id}
           eyebrow={layout === "row" ? t("newEyebrow") : t("featuredEyebrow")}
@@ -391,35 +451,43 @@ export async function ProductSection({
           linkLabel={content.link_label}
           linkHref={content.link_href}
         />
-        {/* A sideways-scrolling row must be reachable by keyboard (WCAG 2.1.1). No automatic movement. */}
-        <ul
-          className={layout === "grid" ? styles.grid : styles.row}
-          {...(layout === "row" ? { tabIndex: 0, "aria-labelledby": id } : {})}
-        >
-          {products.map((p) => (
-            <li key={p.slug}>
-              <ProductCard product={p} locale={locale} />
-            </li>
-          ))}
-        </ul>
+      </Reveal>
+      {/* A sideways-scrolling row must be reachable by keyboard (WCAG 2.1.1). No automatic movement. */}
+      <Reveal
+        as="ul"
+        kind="cascade"
+        className={layout === "grid" ? styles.grid : styles.row}
+        {...(layout === "row" ? { tabIndex: 0, "aria-labelledby": id } : {})}
+      >
+        {products.map((p) => (
+          <li key={p.slug}>
+            <ProductCard product={p} locale={locale} />
+          </li>
+        ))}
       </Reveal>
     </section>
   );
 }
 
+/**
+ * The brand story is the one sheet of paper in the dark store (decision 0009): Warm Ivory, the photograph in an
+ * arched window that drifts as the page moves, the title at display size.
+ */
 export async function BrandStory({ content, locale }: { content: Content; locale: Locale }) {
   return (
-    <section className={styles.story} aria-labelledby="story-title">
-      <Reveal className={styles.storyInner}>
-        <div className={styles.storyMedia}>
-          {content.image?.startsWith("/media/") ? (
-            // eslint-disable-next-line @next/next/no-img-element -- served pre-sized from the media library
-            <img src={content.image} alt="" className={styles.editorialPhoto} loading="lazy" />
-          ) : (
-            <PendingImage locale={locale} what="story" />
-          )}
-        </div>
-        <div className={styles.storyCopy}>
+    <section className={styles.story} aria-labelledby="story-title" data-surface="light">
+      <div className={styles.storyInner}>
+        <Parallax className={styles.storyMedia}>
+          <Reveal kind="unveil" className={styles.storyArch}>
+            {content.image?.startsWith("/media/") ? (
+              // eslint-disable-next-line @next/next/no-img-element -- served pre-sized from the media library
+              <img src={content.image} alt="" className={styles.storyPhoto} loading="lazy" />
+            ) : (
+              <PendingImage locale={locale} what="story" />
+            )}
+          </Reveal>
+        </Parallax>
+        <Reveal kind="cascade" className={styles.storyCopy}>
           {content.eyebrow ? <p className={styles.eyebrow}>{content.eyebrow}</p> : null}
           <h2 id="story-title" className={styles.storyTitle}>
             {content.title}
@@ -428,11 +496,12 @@ export async function BrandStory({ content, locale }: { content: Content; locale
           {content.body ? <p className={styles.storyBody}>{content.body}</p> : null}
           {content.link_label ? (
             <Link href={safeHref(content.link_href)} className={styles.ctaQuiet}>
-              {content.link_label}
+              <span>{content.link_label}</span>
+              <Arrow />
             </Link>
           ) : null}
-        </div>
-      </Reveal>
+        </Reveal>
+      </div>
     </section>
   );
 }

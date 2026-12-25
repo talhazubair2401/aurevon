@@ -1,3 +1,7 @@
+/*
+ * Staff base styles, "Nocturne" (decision 0009): the store's identity set for work. Warm Ivory desk, Midnight
+ * Indigo ink, the dark sidebar and sign-in room in components/ui.module.css.
+ */
 *,
 *::before,
 *::after {
@@ -9,14 +13,64 @@ body {
   margin: 0;
 }
 
+html {
+  background: var(--av-color-midnight-indigo);
+  scrollbar-color: var(--av-color-field-border) transparent;
+}
+
 body {
+  min-height: 100vh;
   background: var(--av-surface);
   color: var(--av-text);
   font-family: var(--av-font-ui);
+  font-size: 0.9375rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--av-color-midnight-indigo);
+  color: var(--av-color-warm-ivory);
+}
+
+a {
+  color: var(--av-text);
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 200ms ease;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+ul,
+ol {
+  padding-inline-start: 1.25rem;
+}
+
+li::marker {
+  color: var(--av-text-muted);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 :focus-visible {
   outline: var(--av-focus-width) solid var(--av-focus);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
 }

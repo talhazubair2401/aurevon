@@ -1,17 +1,39 @@
+/*
+ * Newsletter, "Nocturne" (decision 0009). As a band it is an invitation card: a hairline frame on Deep Indigo
+ * with the title in italic. In the footer (compact) the band supplies the surface and spacing.
+ */
 .newsletter {
   inline-size: 100%;
-  margin-block-start: var(--av-space-24);
-  border-block: var(--av-border-width) solid var(--av-divider);
-  background: var(--av-surface-raised);
+  padding: var(--av-section-space) var(--av-gutter);
 }
 
 .inner {
+  position: relative;
   display: grid;
-  gap: var(--av-space-8);
-  max-inline-size: var(--av-max-width);
+  gap: var(--av-space-10);
+  align-items: center;
+  max-inline-size: 82rem;
   margin-inline: auto;
-  padding: var(--av-space-16) var(--av-gutter);
-  align-items: start;
+  padding: clamp(2rem, 6vw, 5rem);
+  border: var(--av-border-width) solid var(--av-hairline);
+  background:
+    radial-gradient(ellipse 60% 90% at 0% 0%, var(--av-glow), transparent 70%),
+    var(--av-color-deep-indigo);
+}
+
+[dir="rtl"] .inner {
+  background:
+    radial-gradient(ellipse 60% 90% at 100% 0%, var(--av-glow), transparent 70%),
+    var(--av-color-deep-indigo);
+}
+
+/* A second hairline, set in from the first: the edge of a printed card. */
+.newsletter .inner::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: var(--av-border-width) solid var(--av-hairline);
+  pointer-events: none;
 }
 
 @media (min-width: 64rem) {
@@ -23,23 +45,26 @@
 
 .copy {
   display: grid;
-  gap: var(--av-space-3);
+  gap: var(--av-space-4);
 }
 
 .title {
   margin: 0;
   font-family: var(--av-font-display);
-  font-size: var(--av-text-h2);
+  font-size: var(--av-text-major);
+  font-style: var(--av-font-italic);
   font-weight: 400;
+  line-height: 1.08;
 }
 
 .body {
   margin: 0;
   max-inline-size: 30rem;
-  color: var(--av-text-muted);
+  color: var(--av-color-pale-slate);
 }
 
 .form {
+  position: relative;
   display: grid;
   gap: var(--av-space-4);
 }
@@ -53,6 +78,7 @@
 @media (min-width: 40rem) {
   .row {
     grid-template-columns: 1fr auto;
+    gap: 0;
   }
 }
 
@@ -61,17 +87,34 @@
 }
 
 .submit {
-  min-block-size: var(--av-tap-target);
+  min-block-size: 3rem;
 }
 
-/* Footer form: the band supplies the surface and spacing. */
+/* Footer form */
 .compact .inner {
   padding: 0;
   gap: var(--av-space-6);
+  border: 0;
+  background: none;
+  max-inline-size: none;
 }
 
 .compact .title {
-  font-size: var(--av-text-h3);
+  font-family: var(--av-font-ui);
+  font-size: var(--av-text-micro);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--av-tracking-label);
+  text-transform: uppercase;
+  color: var(--av-text-muted);
+}
+
+.compact .body {
+  color: var(--av-text);
+  font-family: var(--av-font-display);
+  font-size: 1.25rem;
+  line-height: 1.45;
 }
 
 @media (min-width: 64rem) {
@@ -79,4 +122,19 @@
     grid-template-columns: 1fr;
     gap: var(--av-space-6);
   }
+}
+
+:lang(ur) .title {
+  line-height: var(--av-line-height-heading);
+}
+
+:lang(ur) .compact .title {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--av-text-body);
+}
+
+:lang(ur) .compact .body {
+  font-size: var(--av-text-body);
+  line-height: var(--av-line-height-body);
 }

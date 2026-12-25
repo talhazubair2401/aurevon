@@ -44,7 +44,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} dir={directionOf(locale as Locale)} className={fontVars}>
-      <body>
+      {/* Nocturne (decision 0009): the store is one dark room; light "paper" panels opt back in. */}
+      <body data-surface="dark">
         <NextIntlClientProvider>
           <SkipLink>{t("skipToContent")}</SkipLink>
           <SiteHeader locale={locale as Locale} />

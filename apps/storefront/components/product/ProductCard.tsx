@@ -18,7 +18,11 @@ function Wrapper({ slug, children }: { slug: string; children: React.ReactNode }
   );
 }
 
-/** A product in a grid or row: 4:5 image, name, category, price, colours. Links to its product page (M5). */
+/**
+ * A product in a grid or row: 4:5 image, name, category, price, colours. Links to its product page (M5).
+ * "Nocturne" (decision 0009): each piece hangs in its own lit alcove; the second photograph and an arrow arrive
+ * on hover.
+ */
 export async function ProductCard({ product, locale }: { product: Card; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "product" });
   const image = product.image;
@@ -41,7 +45,12 @@ export async function ProductCard({ product, locale }: { product: Card; locale: 
           ) : image?.demo_art ? (
             <>
               <div className={styles.art}>
-                <GarmentArt kind={image.demo_art as ArtKind} colour={image.tone} float={false} />
+                <GarmentArt
+                  kind={image.demo_art as ArtKind}
+                  colour={image.tone}
+                  float={false}
+                  stage="dark"
+                />
               </div>
               {/* The illustration is a stand-in until photography exists; say so (decision 0006, #9). */}
               <span className={styles.sample}>{t("sampleImage")}</span>
@@ -59,6 +68,12 @@ export async function ProductCard({ product, locale }: { product: Card; locale: 
             />
           ) : null}
           {product.is_new ? <span className={styles.badge}>{t("new")}</span> : null}
+          {/* Decorative: the whole card is the link, and the name says where it goes. */}
+          <span className={styles.peek} aria-hidden="true">
+            <svg viewBox="0 0 28 12" focusable="false">
+              <path d="M0 6h26M21 1l5 5-5 5" />
+            </svg>
+          </span>
         </div>
         <div className={styles.body}>
           <p className={styles.category}>{product.category.name}</p>

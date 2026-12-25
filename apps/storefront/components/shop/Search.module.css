@@ -1,30 +1,60 @@
-/* Search form (M5): one field and a button, on the shared tokens. */
+/*
+ * Search, "Nocturne" (decision 0009): one large field set light and large, ruled underneath, with the
+ * action at its end. The rule turns amber while the field has focus; the focus ring still shows (WCAG 2.4.7).
+ */
 .form {
   display: grid;
-  gap: var(--av-space-2);
-  max-inline-size: 36rem;
-  margin-block-start: var(--av-space-4);
+  gap: var(--av-space-3);
+  max-inline-size: 60rem;
+  margin-block-start: var(--av-space-10);
 }
 
 .label {
-  font-size: var(--av-text-small);
-  font-weight: 600;
+  color: var(--av-text-muted);
+  font-size: var(--av-text-micro);
+  font-weight: 500;
+  letter-spacing: var(--av-tracking-label);
+  text-transform: uppercase;
 }
 
+/* A grid, not a flex row: the field can never grow over the button, however large its type. */
 .row {
-  display: flex;
-  gap: var(--av-space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--av-space-4);
+  border-block-end: 1px solid var(--av-hairline-strong);
+  transition: border-color var(--av-duration-base) var(--av-easing);
+}
+
+.row:focus-within {
+  border-block-end-color: var(--av-color-amber);
 }
 
 .input {
-  flex: 1;
+  inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: var(--av-tap-target);
-  padding-inline: var(--av-space-3);
-  border: var(--av-border-width) solid var(--av-field-border);
-  background: var(--av-color-white);
+  min-block-size: 4.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--av-text);
-  font: inherit;
+  /* A form field, so Inter (decision 0004, item 2): set large and light. */
+  font-family: var(--av-font-ui);
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.input::placeholder {
+  color: var(--av-text-muted);
+  opacity: 0.7;
+}
+
+/* The browser's own clear button doesn't fit the field; Escape and select-all still clear it. */
+.input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .input:focus-visible,
@@ -34,14 +64,31 @@
 }
 
 .submit {
-  min-block-size: var(--av-tap-target);
-  padding-inline: var(--av-space-6);
+  min-block-size: 3.25rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
   border: 0;
-  background: var(--av-color-midnight-indigo);
-  color: var(--av-color-warm-ivory);
+  background: var(--av-color-amber);
+  color: var(--av-color-midnight-indigo);
   font: inherit;
-  font-size: var(--av-text-small);
-  letter-spacing: var(--av-tracking-caps);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: background-color var(--av-duration-base) var(--av-easing);
+}
+
+.submit:hover {
+  background: var(--av-color-soft-amber);
+}
+
+:lang(ur) .label,
+:lang(ur) .submit {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--av-text-small);
+}
+
+:lang(ur) .input {
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 2rem);
 }

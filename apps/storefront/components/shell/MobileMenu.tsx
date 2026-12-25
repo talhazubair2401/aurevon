@@ -13,7 +13,8 @@ interface Props {
 
 /**
  * Phone navigation in a native modal <dialog>: the browser traps focus, makes the page inert, closes on
- * Escape and returns focus to the menu button. Closes on navigation.
+ * Escape and returns focus to the menu button. Closes on navigation. "Nocturne" (decision 0009): it fills the
+ * screen, and the links arrive one after another as large serif lines.
  */
 export function MobileMenu({ items, labels, languageSwitcher }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,6 +52,9 @@ export function MobileMenu({ items, labels, languageSwitcher }: Props) {
       >
         <div className={styles.menuPanel}>
           <div className={styles.menuTop}>
+            <span className={styles.menuTitle} aria-hidden="true">
+              {labels.title}
+            </span>
             <button
               type="button"
               className={styles.iconLink}
@@ -69,7 +73,7 @@ export function MobileMenu({ items, labels, languageSwitcher }: Props) {
                     className={styles.menuLink}
                     onClick={() => dialog.current?.close()}
                   >
-                    {item.label}
+                    <span className={styles.menuLabel}>{item.label}</span>
                     <Icon name="chevronForward" size={18} />
                   </Link>
                 </li>

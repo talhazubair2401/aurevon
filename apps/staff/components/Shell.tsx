@@ -60,11 +60,22 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   };
 
+  const initials = (info.account.full_name || info.account.email)
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join("");
+
   return (
-    <>
+    <div className={ui.app}>
+      {/* "Nocturne" (decision 0009): the store's dark room becomes the dashboard's sidebar. */}
       <header className={ui.header}>
         <div className={ui.headerInner}>
-          <span className={ui.brand}>AUREVON · STAFF</span>
+          <span className={ui.brand}>
+            <span className={ui.brandMark}>AUREVON</span>
+            <span className={ui.brandSub}>Staff</span>
+          </span>
           <nav className={ui.nav} aria-label="Staff">
             {!mustReenroll &&
               NAV.filter((item) => item.permission === null || can(item.permission)).map((item) => (
@@ -82,12 +93,17 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
           </nav>
-          <span className={`${ui.headerMeta} ${ui.hideSmall}`}>
-            {info.account.email} · {info.account.role.name}
-          </span>
-          <button className={ui.link} onClick={() => void signOut()}>
-            Sign out
-          </button>
+          <div className={ui.headerFoot}>
+            <span className={ui.avatar} aria-hidden="true">
+              {initials}
+            </span>
+            <span className={`${ui.headerMeta} ${ui.hideSmall}`}>
+              {info.account.email} · {info.account.role.name}
+            </span>
+            <button className={ui.link} onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
       <main className={ui.page}>
@@ -117,6 +133,6 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {children}
       </main>
-    </>
+    </div>
   );
 }

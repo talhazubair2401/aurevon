@@ -84,7 +84,7 @@
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: var(--av-color-ivory-shade);
+  background: rgb(245 243 238 / 0.05);
 }
 
 .thumb img {
@@ -221,7 +221,7 @@
   justify-content: center;
   min-block-size: var(--av-tap-target);
   padding-inline: var(--av-space-6);
-  border: 1px solid var(--av-color-midnight-indigo);
+  border: 1px solid var(--av-text);
   font: inherit;
   font-size: var(--av-text-small);
   letter-spacing: var(--av-tracking-caps);
@@ -236,13 +236,13 @@
 .primary,
 .primaryLink {
   inline-size: 100%;
-  background: var(--av-color-midnight-indigo);
-  color: var(--av-color-warm-ivory);
+  background: var(--av-color-amber);
+  color: var(--av-color-midnight-indigo);
 }
 
 .primary:hover:not(:disabled),
 .primaryLink:hover {
-  background: var(--av-color-deep-indigo);
+  background: var(--av-color-soft-amber);
 }
 
 .secondary {
@@ -251,8 +251,8 @@
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--av-color-midnight-indigo);
-  color: var(--av-color-warm-ivory);
+  background: var(--av-color-amber);
+  color: var(--av-color-midnight-indigo);
 }
 
 .primary:disabled,
@@ -309,16 +309,46 @@
 .saveButton {
   display: grid;
   place-items: center;
-  inline-size: var(--av-tap-target);
+  flex: none;
+  inline-size: 3.75rem;
   min-block-size: var(--av-tap-target);
-  border: 1px solid var(--av-color-midnight-indigo);
+  border: 1px solid var(--av-hairline-strong);
   background: transparent;
-  color: var(--av-color-midnight-indigo);
+  color: var(--av-text);
   cursor: pointer;
+  transition:
+    border-color var(--av-duration-base) var(--av-easing),
+    color var(--av-duration-base) var(--av-easing);
 }
 
+.saveButton:hover {
+  border-color: var(--av-text);
+}
+
+.saveButton svg {
+  transition: transform 500ms var(--av-ease-out);
+}
+
+/* Saved: the heart fills with lamplight (on dark; burgundy would fall below 3:1 here). */
 .saveButton[aria-pressed="true"] {
-  color: var(--av-reg-burgundy);
+  border-color: var(--av-color-soft-amber);
+  color: var(--av-color-soft-amber);
+}
+
+.saveButton[aria-pressed="true"] svg {
+  animation: heart 600ms var(--av-ease-out);
+}
+
+@keyframes heart {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saveButton[aria-pressed="true"] svg {
+    animation: none;
+  }
 }
 
 .addStatus {
@@ -334,4 +364,193 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---------- "Nocturne" (decision 0009): the bag as a lit counter ---------- */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--av-space-3);
+  color: var(--av-accent);
+  font-size: var(--av-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+}
+
+.kicker::before {
+  content: "";
+  inline-size: 2rem;
+  block-size: 1px;
+  background: currentColor;
+}
+
+.empty .kicker::before {
+  display: none;
+}
+
+.heading {
+  font-size: var(--av-text-grand);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.empty {
+  min-block-size: 60dvh;
+  align-content: center;
+  background: radial-gradient(ellipse 40% 50% at 50% 30%, var(--av-glow), transparent 70%);
+}
+
+.empty .heading {
+  font-style: var(--av-font-italic);
+}
+
+.empty .primaryLink {
+  inline-size: auto;
+  margin-block-start: var(--av-space-6);
+  padding-inline: var(--av-space-10);
+}
+
+.layout {
+  max-inline-size: 110rem;
+  padding-block: var(--av-space-12) var(--av-section-space);
+}
+
+.lines {
+  border-block-start: 1px solid var(--av-hairline);
+}
+
+.line {
+  border-block-end-color: var(--av-hairline);
+}
+
+.thumb {
+  position: relative;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 30%, rgb(232 185 104 / 0.12), transparent 70%),
+    var(--av-color-deep-indigo);
+}
+
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--av-hairline);
+}
+
+.lineName {
+  font-family: var(--av-font-display);
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.lineName:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.linePrice {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The summary: a raised card with a doubled hairline edge, lit from its top corner. */
+.summary {
+  position: relative;
+  border: 1px solid var(--av-hairline);
+  border-block-start: 1px solid var(--av-hairline);
+  background:
+    radial-gradient(ellipse 80% 40% at 100% 0%, var(--av-glow), transparent 70%),
+    var(--av-color-deep-indigo);
+}
+
+/* One column that never grows past the card, however wide a row's natural size. */
+.summary {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.summary > * {
+  min-inline-size: 0;
+}
+
+.summary::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border: 1px solid var(--av-hairline);
+  pointer-events: none;
+}
+
+@media (min-width: 60rem) {
+  .summary {
+    inset-block-start: calc(var(--av-header-height) + var(--av-space-6));
+  }
+}
+
+.summaryTitle {
+  font-size: var(--av-text-h2);
+  font-style: var(--av-font-italic);
+}
+
+/* Prices stay in Inter (decision 0004, item 2): larger and lighter, not a different face. */
+.grand {
+  font-size: 1.375rem;
+  font-weight: 300;
+}
+
+.primary,
+.primaryLink,
+.secondary {
+  position: relative;
+  min-block-size: 3.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.secondary {
+  border-color: var(--av-hairline-strong);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--av-color-amber);
+}
+
+.assurance {
+  display: flex;
+  align-items: center;
+  gap: var(--av-space-3);
+}
+
+.assurance::before {
+  content: "";
+  flex: none;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  background: var(--av-color-amber);
+  transform: rotate(45deg);
+}
+
+.input {
+  background: rgb(245 243 238 / 0.04);
+}
+
+:lang(ur) .kicker,
+:lang(ur) .primary,
+:lang(ur) .primaryLink,
+:lang(ur) .secondary {
+  letter-spacing: 0;
+  font-size: var(--av-text-small);
+}
+
+:lang(ur) .heading,
+:lang(ur) .lineName {
+  line-height: var(--av-line-height-heading);
+  letter-spacing: 0;
+}
+
+/* Amber actions carry an amber edge, never an ivory one. */
+.primary:not(:disabled),
+.primaryLink:not(.disabledLink) {
+  border-color: var(--av-color-amber);
 }

@@ -1,41 +1,58 @@
 /*
- * Collections index and collection pages (M4). PROVISIONAL presentation (decision 0004, item 5), built from the
- * homepage collection cards and the Shop All grid: a dark band introducing the collection (gold only on dark),
- * then the light product grid. Retuned against the A-04 references when they are supplied.
+ * Collections index and collection pages, "Nocturne" (decision 0009). The index is a stack of numbered plates
+ * (HomeSections.module.css). A collection opens with its cover photograph full-bleed behind its name at display
+ * size, then its pieces in the Shop All grid. Search shares the intro and grid.
  */
+
+/* ---------- Index and search intro ---------- */
 .intro {
+  position: relative;
   inline-size: 100%;
   box-sizing: border-box;
-  max-inline-size: var(--av-max-width);
+  max-inline-size: 110rem;
   margin-inline: auto;
-  padding: var(--av-space-6) var(--av-gutter) var(--av-space-4);
+  padding: var(--av-space-8) var(--av-gutter) var(--av-space-12);
 }
 
 .introTitle {
-  margin: 0;
+  margin: var(--av-space-8) 0 0;
   font-family: var(--av-font-display);
-  font-size: var(--av-text-h1);
+  font-size: var(--av-text-mega);
   font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
 
 .introSubtitle {
-  margin: var(--av-space-2) 0 0;
-  color: var(--av-text-muted);
+  margin: var(--av-space-5) 0 0;
+  max-inline-size: 32rem;
+  color: var(--av-color-pale-slate);
+  font-family: var(--av-font-display);
+  font-size: var(--av-text-lede);
+  font-style: var(--av-font-italic);
 }
 
 .list {
   inline-size: 100%;
   box-sizing: border-box;
-  max-inline-size: var(--av-max-width);
+  max-inline-size: 110rem;
   margin-inline: auto;
-  padding: var(--av-space-4) var(--av-gutter) var(--av-space-12);
+  padding: 0 var(--av-gutter) var(--av-section-space);
 }
 
+/* ---------- A collection: the cover, full-bleed ---------- */
 .band {
   position: relative;
+  display: grid;
+  align-items: end;
+  min-block-size: min(88svh, 56rem);
+  margin-block-start: calc(
+    var(--av-header-height) * -1
+  ); /* runs under the header, like the homepage film */
   overflow: hidden;
-  color: var(--av-text-inverse);
-  background: var(--av-surface-inverse);
+  color: var(--av-color-warm-ivory);
+  background: var(--av-color-ink);
+  isolation: isolate;
 }
 
 .bandTone {
@@ -43,7 +60,54 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  opacity: 0.85;
+  z-index: -3;
+  opacity: 0.55;
+}
+
+.bandPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  animation: cover-in 2400ms var(--av-ease-out) both;
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+/* Shade at the floor and the reading edge, so the name reads on any photograph. */
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to top,
+      var(--av-color-midnight-indigo) 0%,
+      rgb(17 19 34 / 0.6) 30%,
+      transparent 65%
+    ),
+    linear-gradient(to right, rgb(10 11 22 / 0.75) 0%, transparent 60%),
+    linear-gradient(to bottom, rgb(10 11 22 / 0.7) 0%, transparent 25%), var(--av-grain);
+}
+
+[dir="rtl"] .band::before {
+  background:
+    linear-gradient(
+      to top,
+      var(--av-color-midnight-indigo) 0%,
+      rgb(17 19 34 / 0.6) 30%,
+      transparent 65%
+    ),
+    linear-gradient(to left, rgb(10 11 22 / 0.75) 0%, transparent 60%),
+    linear-gradient(to bottom, rgb(10 11 22 / 0.7) 0%, transparent 25%), var(--av-grain);
 }
 
 .bandInner {
@@ -52,45 +116,75 @@
   position: relative;
   display: grid;
   gap: var(--av-space-6);
-  align-items: center;
-  max-inline-size: var(--av-max-width);
+  align-items: end;
+  max-inline-size: 110rem;
   margin-inline: auto;
-  padding: var(--av-space-6) var(--av-gutter) var(--av-space-10);
+  padding: calc(var(--av-header-height) + var(--av-space-16)) var(--av-gutter) var(--av-space-12);
 }
 
 @media (min-width: 48rem) {
   .bandInner {
     grid-template-columns: 3fr 2fr;
-    padding-block: var(--av-space-12);
   }
+}
+
+.bandInner > div:first-child {
+  animation: band-copy 1300ms var(--av-ease-out) 200ms both;
+}
+
+@keyframes band-copy {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+.bandCrumbs {
+  margin-block-end: var(--av-space-10);
 }
 
 .bandCrumbs a,
 .bandCrumbs span,
 .bandCrumbs ol {
-  color: var(--av-text-inverse);
+  color: var(--av-color-pale-slate);
 }
 
 .bandEyebrow {
-  margin: 0 0 var(--av-space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--av-space-4);
+  margin: 0 0 var(--av-space-4);
   color: var(--av-accent);
-  font-size: var(--av-text-caption);
-  letter-spacing: var(--av-tracking-caps);
+  font-size: var(--av-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
+}
+
+.bandEyebrow::before {
+  content: "";
+  inline-size: 3rem;
+  block-size: 1px;
+  background: currentColor;
 }
 
 .bandTitle {
   margin: 0;
   font-family: var(--av-font-display);
-  font-size: var(--av-text-display);
+  font-size: var(--av-text-mega);
   font-weight: 400;
-  line-height: var(--av-line-height-tight);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
 }
 
 .bandDescription {
-  max-inline-size: 32rem;
-  margin: var(--av-space-3) 0 0;
-  color: var(--av-color-ivory-shade);
+  max-inline-size: 30rem;
+  margin: var(--av-space-6) 0 0;
+  color: var(--av-color-pale-slate);
+  font-family: var(--av-font-display);
+  font-size: var(--av-text-lede);
+  font-style: var(--av-font-italic);
+  line-height: 1.5;
 }
 
 .bandArt {
@@ -98,12 +192,13 @@
   inline-size: min(16rem, 60vw);
 }
 
+/* ---------- Pieces ---------- */
 .products {
   inline-size: 100%;
   box-sizing: border-box;
-  max-inline-size: var(--av-max-width);
+  max-inline-size: 110rem;
   margin-inline: auto;
-  padding: var(--av-space-6) var(--av-gutter) var(--av-space-12);
+  padding: var(--av-space-6) var(--av-gutter) var(--av-section-space);
 }
 
 .toolbar {
@@ -112,64 +207,116 @@
   gap: var(--av-space-4);
   align-items: center;
   justify-content: space-between;
-  margin-block-end: var(--av-space-6);
+  margin-block-end: var(--av-space-10);
+  padding-block: var(--av-space-3);
+  border-block: 1px solid var(--av-hairline);
 }
 
 .toolbarEnd {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--av-space-4);
+  gap: var(--av-space-6);
   align-items: center;
 }
 
 .count {
   margin: 0;
   color: var(--av-text-muted);
-  font-size: var(--av-text-small);
+  font-size: var(--av-text-micro);
+  font-weight: 500;
+  letter-spacing: var(--av-tracking-label);
+  text-transform: uppercase;
 }
 
 .refine {
   color: var(--av-text);
   font-size: var(--av-text-small);
+  text-decoration-color: var(--av-hairline-strong);
+  text-underline-offset: 0.35em;
+}
+
+.refine:hover {
+  text-decoration-color: currentColor;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--av-space-6) var(--av-space-4);
+  gap: var(--av-space-10) var(--av-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--av-space-12) var(--av-space-6);
+  }
+}
+
+@media (min-width: 80rem) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .empty {
-  padding-block: var(--av-space-10);
+  padding-block: var(--av-space-24);
+  border: 1px dashed var(--av-hairline-strong);
   text-align: center;
-  color: var(--av-text-muted);
+  color: var(--av-color-pale-slate);
+  font-family: var(--av-font-display);
+  font-size: var(--av-text-h3);
+  font-style: var(--av-font-italic);
 }
 
 .pagination {
   display: flex;
   gap: var(--av-space-4);
   justify-content: center;
-  margin-block-start: var(--av-space-8);
+  margin-block-start: var(--av-space-16);
 }
 
 .pageLink {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--av-tap-target);
-  padding-inline: var(--av-space-6);
-  border: var(--av-border-width) solid var(--av-text);
+  min-block-size: 3.25rem;
+  padding-inline: var(--av-space-10);
+  border: var(--av-border-width) solid var(--av-hairline-strong);
   color: var(--av-text);
-  font-size: var(--av-text-small);
-  letter-spacing: var(--av-tracking-caps);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-decoration: none;
   text-transform: uppercase;
+  transition:
+    border-color var(--av-duration-base) var(--av-easing),
+    background-color var(--av-duration-base) var(--av-easing);
+}
+
+.pageLink:hover {
+  border-color: var(--av-text);
+  background: rgb(245 243 238 / 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bandPhoto,
+  .bandInner > div:first-child {
+    animation: none;
+  }
+}
+
+:lang(ur) .bandEyebrow,
+:lang(ur) .count,
+:lang(ur) .pageLink {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--av-text-small);
+}
+
+:lang(ur) .introTitle,
+:lang(ur) .bandTitle {
+  line-height: var(--av-line-height-heading);
+  letter-spacing: 0;
 }

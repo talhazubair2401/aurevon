@@ -1,21 +1,31 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
-import styles from "./HomeSections.module.css";
+import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
+import styles from "./Reveal.module.css";
 
 /**
- * Editorial reveal: a section drifts up and fades in once, when 15% of it is on screen. The server renders it
- * visible, so nothing is hidden without JavaScript; sections already on screen at load are left alone, and
- * reduced motion turns it off.
+ * Editorial reveal, "Nocturne" (decision 0009). Content arrives once, when it scrolls into view:
+ * - "rise" (default): drifts up into place, its pictures fading in;
+ * - "cascade": its direct children rise one after another;
+ * - "unveil": a photograph is uncovered from its lower edge while it settles from a slight enlargement.
+ * Text is never faded, only moved, so it keeps full contrast at every frame. The server renders everything
+ * visible, so nothing is hidden without JavaScript; whatever is already on screen
+ * at load is left alone, and reduced motion turns it off. Uses transitions, never paused animations, so the page
+ * is always at rest once they finish.
  */
 export function Reveal({
   className,
   children,
-}: {
+  kind = "rise",
+  as: Tag = "div",
+  ...rest
+}: Omit<HTMLAttributes<HTMLElement>, "className" | "children"> & {
   className?: string | undefined;
   children: ReactNode;
+  kind?: "rise" | "cascade" | "unveil";
+  as?: "div" | "ul" | "li" | "section";
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -29,14 +39,20 @@ export function Reveal({
         el.dataset.reveal = "shown";
         observer.disconnect();
       },
-      { threshold: 0.15 },
+      // Tall blocks (a product grid) never reach a large share of the viewport: start as their top arrives.
+      { threshold: 0, rootMargin: "0px 0px -12% 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  const Element = Tag as "div";
   return (
-    <div ref={ref} className={[styles.reveal, className ?? ""].filter(Boolean).join(" ")}>
+    <Element
+      {...rest}
+      ref={ref as React.RefObject<HTMLDivElement>}
+      className={[styles.reveal, styles[kind], className ?? ""].filter(Boolean).join(" ")}
+    >
       {children}
-    </div>
+    </Element>
   );
 }

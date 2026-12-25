@@ -1,4 +1,8 @@
-/* Base styles on the design tokens (decision 0004). Components carry their own CSS Modules. */
+/*
+ * Base styles, "Nocturne" (decision 0009) on the approved tokens (decisions 0004 and 0008).
+ * The store is one dark room: Midnight Indigo ground, film grain, amber as light. Light "paper" panels opt
+ * back in with [data-surface="light"]. Components carry their own CSS Modules.
+ */
 *,
 *::before,
 *::after {
@@ -8,6 +12,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--av-color-ink);
+  color-scheme: dark;
+  scrollbar-color: var(--av-color-indigo-veil) var(--av-color-ink);
+  /* Anchors and the skip link land below the fixed header. */
+  scroll-padding-block-start: calc(var(--av-header-height) + var(--av-space-4));
 }
 
 html,
@@ -17,17 +26,35 @@ body {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--av-surface);
+  background-color: var(--av-color-midnight-indigo);
+  background-image: var(--av-grain);
   color: var(--av-text);
   font-family: var(--av-font-body);
   font-size: var(--av-text-body);
   line-height: var(--av-line-height-body);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-/* Charcoal focus ring everywhere (decision 0004, item 1); off-white on dark surfaces. */
+[data-surface="light"] {
+  color-scheme: light;
+}
+
+[data-surface="dark"] {
+  color-scheme: dark;
+}
+
+::selection {
+  background: var(--av-color-amber);
+  color: var(--av-color-midnight-indigo);
+}
+
+/* Warm Ivory focus ring on dark, Midnight Indigo on paper (decisions 0004 and 0008): never amber. */
 :focus-visible {
   outline: var(--av-focus-width) solid var(--av-focus);
   outline-offset: var(--av-focus-offset);
@@ -35,6 +62,17 @@ body {
 
 :focus:not(:focus-visible) {
   outline: none;
+}
+
+/* Native ticks and radios take the lamp's colour on dark surfaces, Midnight Indigo on paper. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--av-color-amber);
+}
+
+[data-surface="light"] input[type="checkbox"],
+[data-surface="light"] input[type="radio"] {
+  accent-color: var(--av-color-midnight-indigo);
 }
 
 img,
@@ -52,9 +90,11 @@ h1,
 h2,
 h3 {
   font-family: var(--av-font-display);
-  font-weight: 500;
+  font-weight: 400;
   line-height: var(--av-line-height-heading);
+  letter-spacing: var(--av-tracking-display);
   margin-block: 0 var(--av-space-4);
+  text-wrap: balance;
 }
 
 h1 {
@@ -69,25 +109,83 @@ h3 {
   font-size: var(--av-text-h3);
 }
 
+p {
+  text-wrap: pretty;
+}
+
 /* The main landmark receives focus from the skip link without showing a ring. */
 main:focus {
   outline: none;
 }
 
+.av-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* The header is fixed; pages start below it. The homepage film and a collection's cover run up under it. */
+  padding-block-start: var(--av-header-height);
+}
+
+/* Not found and error: one quiet sentence in a large room, under a single amber lamp. */
 .av-centred {
+  position: relative;
   flex: 1;
   display: grid;
   place-content: center;
+  justify-items: center;
   gap: var(--av-space-4);
-  padding: var(--av-space-16) var(--av-gutter);
+  min-block-size: min(46rem, 78dvh);
+  padding: var(--av-space-24) var(--av-gutter);
   text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.av-centred::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -30%;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: min(60rem, 120vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--av-glow), transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.av-centred::after {
+  content: "";
+  inline-size: 1px;
+  block-size: var(--av-space-16);
+  order: -1;
+  background: linear-gradient(to bottom, transparent, var(--av-color-amber));
+}
+
+.av-centred p {
+  margin: 0;
+  max-inline-size: 34rem;
+  color: var(--av-color-pale-slate);
+  font-size: var(--av-text-lede);
+}
+
+.av-centred p + p {
+  margin-block-start: var(--av-space-6);
 }
 
 .av-heading {
   font-family: var(--av-font-display);
-  font-size: var(--av-text-h1);
-  font-weight: 500;
+  font-size: var(--av-text-grand);
+  font-style: var(--av-font-italic);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--av-tracking-display);
   margin: 0;
+}
+
+:lang(ur) .av-heading {
+  line-height: var(--av-line-height-heading);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -97,10 +195,4 @@ main:focus {
     scroll-behavior: auto !important;
     transition-duration: 0ms !important;
   }
-}
-
-.av-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 }
