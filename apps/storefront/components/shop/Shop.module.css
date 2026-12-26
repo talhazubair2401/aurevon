@@ -786,6 +786,30 @@
   margin-block-start: var(--av-space-8);
 }
 
+/* Two photographs in arched frames, the second set a step lower, like pieces hung at different heights. */
+.editorialPhotos {
+  display: flex;
+  justify-content: center;
+  gap: var(--av-space-4);
+  block-size: clamp(14rem, 28vw, 22rem);
+}
+
+.editorialPhoto {
+  block-size: 100%;
+  inline-size: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--av-hairline);
+  border-start-start-radius: 999px;
+  border-start-end-radius: 999px;
+  box-shadow: 0 24px 48px -24px rgb(10 11 22 / 0.9);
+}
+
+.editorialPhoto:nth-child(2) {
+  margin-block-start: var(--av-space-8);
+  block-size: calc(100% - var(--av-space-8));
+}
+
 .editorialCopy {
   display: grid;
   gap: var(--av-space-5);

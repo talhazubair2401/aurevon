@@ -85,6 +85,17 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[lo
   const next = cursorFrom(page.next);
   const previous = cursorFrom(page.previous);
   const bannerContent = (banner?.content ?? null) as Record<string, string> | null;
+  // The editorial banner's photographs: a kurta and a tailored piece from this page when there are some, then any
+  // other photographed pieces. Without photographs it keeps its drawn hangers.
+  const photographed = page.results.filter((p) => p.image?.url);
+  const editorialPhotos = [
+    photographed.find((p) => /kurta/.test(p.category.slug)),
+    photographed.find((p) => /outerwear|tailoring/.test(p.category.slug)),
+    ...photographed,
+  ]
+    .filter((p, i, all): p is (typeof photographed)[number] => !!p && all.indexOf(p) === i)
+    .slice(0, 2)
+    .map((p) => ({ url: p.image!.url!, alt: p.image!.alt || p.name }));
 
   return (
     <>
@@ -184,6 +195,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[lo
                     key={product.slug}
                     showBanner={index === BANNER_AFTER - 1 && !previous && bannerContent !== null}
                     banner={bannerContent}
+                    photos={editorialPhotos}
                   >
                     <ProductCard product={product} locale={locale} />
                   </ShopItem>
@@ -223,34 +235,62 @@ function ShopItem({
   children,
   showBanner,
   banner,
+  photos,
 }: {
   children: React.ReactNode;
   showBanner: boolean;
   banner: Record<string, string> | null;
+  photos: EditorialPhoto[];
 }) {
   return (
     <>
       <li>{children}</li>
       {showBanner && banner ? (
         <li className={styles.editorialItem}>
-          <EditorialBanner content={banner} />
+          <EditorialBanner content={banner} photos={photos} />
         </li>
       ) : null}
     </>
   );
 }
 
-function EditorialBanner({ content }: { content: Record<string, string> }) {
+type EditorialPhoto = { url: string; alt: string };
+
+function EditorialBanner({
+  content,
+  photos,
+}: {
+  content: Record<string, string>;
+  photos: EditorialPhoto[];
+}) {
   const href =
     content.link_href?.startsWith("/") && !content.link_href.startsWith("//")
       ? content.link_href
       : "/shop";
   return (
     <section className={styles.editorial} aria-labelledby="editorial-title">
-      <div className={styles.editorialArt} aria-hidden="true">
-        <GarmentArt kind="kurta" colour="#D8C8AE" stage="dark" />
-        <GarmentArt kind="blazer" colour="#151515" stage="dark" />
-      </div>
+      {photos.length ? (
+        // Decorative: the banner's words carry the meaning, and the same pieces are in the grid around it.
+        <div className={styles.editorialPhotos} aria-hidden="true">
+          {photos.map((photo) => (
+            // eslint-disable-next-line @next/next/no-img-element -- served pre-sized from object storage (M5)
+            <img
+              key={photo.url}
+              src={photo.url}
+              alt=""
+              className={styles.editorialPhoto}
+              loading="lazy"
+              width={480}
+              height={600}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className={styles.editorialArt} aria-hidden="true">
+          <GarmentArt kind="kurta" colour="#D8C8AE" stage="dark" />
+          <GarmentArt kind="blazer" colour="#151515" stage="dark" />
+        </div>
+      )}
       <div className={styles.editorialCopy}>
         <h2 id="editorial-title" className={styles.editorialTitle} lang="en">
           {content.title}
