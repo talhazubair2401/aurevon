@@ -81,10 +81,15 @@ export default async function ProductPage({
   const images = product.images
     .filter((i) => i.colour === colour.slug || !i.colour)
     .sort((a, b) => Number(Boolean(b.url)) - Number(Boolean(a.url)));
-  const shown = images[0] ?? product.images[0];
+  // Which of this colour's photos fills the stage (?view=, from the strip under it); the first by default.
+  const viewChoice = Number(one(query.view));
+  const view =
+    Number.isInteger(viewChoice) && viewChoice > 0 && viewChoice < images.length ? viewChoice : 0;
+  const shown = images[view] ?? product.images[0];
   const base = `/products/${product.slug}`;
   const href = (c: string, s?: string) =>
     `${base}?colour=${encodeURIComponent(c)}${s ? `&size=${encodeURIComponent(s)}` : ""}`;
+  const viewHref = (i: number) => `${href(colour.slug, size)}${i ? `&view=${i}` : ""}`;
   const anyAvailable = colourVariants.some((v) => v.available);
   // 3D only where the API sends it (approved, and on for shoppers after V-01 to V-03); a colour without it keeps
   // its photos (decision 0007, D-03). The image is the poster and always renders first.
@@ -161,40 +166,38 @@ export default async function ProductPage({
               poster
             )}
           </div>
-          {colours.length > 1 ? (
+          {images.length > 1 ? (
+            // Every photo of this colour, as links (?view=), so the page still works without JavaScript.
+            // Colour itself is chosen with the swatches beside the price.
             <ul className={styles.thumbs}>
-              {colours.map((c) => {
-                const image =
-                  product.images.find((i) => i.colour === c.slug && i.url) ??
-                  product.images.find((i) => i.colour === c.slug);
-                return (
-                  <li key={c.slug}>
-                    <Link
-                      href={href(c.slug, size)}
-                      scroll={false}
-                      className={c.slug === colour.slug ? styles.thumbActive : styles.thumb}
-                      aria-label={image?.alt ?? c.name}
-                      aria-current={c.slug === colour.slug ? "true" : undefined}
-                    >
-                      {image?.url ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- pre-sized thumbnail
-                        <img
-                          src={image.url}
-                          alt=""
-                          className={styles.photo}
-                          loading="lazy"
-                          width={160}
-                          height={200}
-                        />
-                      ) : image?.demo_art ? (
-                        <span className={styles.stageArt} aria-hidden="true">
-                          <GarmentArt kind={image.demo_art as ArtKind} colour={image.tone} />
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
+              {images.map((image, i) => (
+                <li key={`${image.url || image.demo_art}-${i}`}>
+                  <Link
+                    href={viewHref(i)}
+                    scroll={false}
+                    replace
+                    className={i === view ? styles.thumbActive : styles.thumb}
+                    aria-label={t("viewPhoto", { n: i + 1 })}
+                    aria-current={i === view ? "true" : undefined}
+                  >
+                    {image.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- pre-sized thumbnail
+                      <img
+                        src={image.url}
+                        alt=""
+                        className={styles.photo}
+                        loading="lazy"
+                        width={160}
+                        height={200}
+                      />
+                    ) : image.demo_art ? (
+                      <span className={styles.stageArt} aria-hidden="true">
+                        <GarmentArt kind={image.demo_art as ArtKind} colour={image.tone} />
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
             </ul>
           ) : null}
         </section>

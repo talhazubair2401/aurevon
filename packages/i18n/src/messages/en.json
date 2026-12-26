@@ -81,6 +81,7 @@
     "unavailableSize": "{size}, sold out",
     "inCollections": "Part of",
     "gallery": "Images",
+    "viewPhoto": "Photo {n}",
     "sizeOption": "Size {size}",
     "colourOption": "{name}",
     "sampleImage": "Sample image"
